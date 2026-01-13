@@ -1,0 +1,40 @@
+name: Build
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y musl-tools
+
+    - name: Install Rust target
+      run: rustup target add x86_64-unknown-linux-musl
+
+    - name: Build
+      run: cargo build --release --target x86_64-unknown-linux-musl
+
+    - name: Upload Client Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: wslexec
+        path: target/x86_64-unknown-linux-musl/release/wslexec
+
+    - name: Upload Server Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: wslexec_server
+        path: target/x86_64-unknown-linux-musl/release/wslexec_server
