@@ -1,6 +1,7 @@
 use common::Request;
 use nix::sched::{setns, CloneFlags};
 use nix::sys::socket::{accept, bind, listen, socket, AddressFamily, SockFlag, SockType, UnixAddr};
+use nix::sys::wait::{waitpid, WaitPidFlag, WaitStatus};
 use nix::unistd::{close, execvp, fork, ForkResult};
 
 use std::ffi::{CString, CStr};
@@ -40,6 +41,12 @@ fn main() -> anyhow::Result<()> {
     log::info!("Server listening on {:?}", socket_path);
 
     loop {
+        // Reap any exited handler children so they don't linger as zombies.
+        while matches!(
+            waitpid(None, Some(WaitPidFlag::WNOHANG)),
+            Ok(WaitStatus::Exited(..) | WaitStatus::Signaled(..))
+        ) {}
+
         // accept returns Result<RawFd> (i32) in 0.27? Or OwnedFd?
         match accept(socket_fd.as_raw_fd()) {
             Ok(client_fd) => {
