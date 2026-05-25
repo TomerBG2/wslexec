@@ -26,20 +26,21 @@ Pre-built static binaries for `x86_64` and `aarch64` Linux are published on ever
 VERSION=v0.1.0
 TARGET=x86_64-linux-musl   # on ARM64 Windows / Snapdragon hosts: aarch64-linux-musl
 REPO=ofek-sha/wslexec
+ARCHIVE="wslexec-${VERSION}-${TARGET}.tar.gz"
 
-curl -fsSL -o wslexec.tar.gz \
-  "https://github.com/${REPO}/releases/download/${VERSION}/wslexec-${VERSION}-${TARGET}.tar.gz"
+curl -fsSL -o "$ARCHIVE" \
+  "https://github.com/${REPO}/releases/download/${VERSION}/${ARCHIVE}"
 curl -fsSL -o SHA256SUMS \
   "https://github.com/${REPO}/releases/download/${VERSION}/SHA256SUMS"
 
 sha256sum --check --ignore-missing SHA256SUMS
-tar -xzf wslexec.tar.gz
+tar -xzf "$ARCHIVE"
 
 sudo install -m 0755 wslexec        /usr/local/bin/wslexec
 sudo install -m 0755 wslexec_server /usr/local/bin/wslexec_server
 ```
 
-The server (`wslexec_server`) must be reachable from the Root PID namespace shell (`wsl --debug-shell`); installing it into `/usr/local/bin` inside the distro is sufficient because the debug shell shares your distro's mount namespace via `/mnt/wsl`. See **Usage** below.
+See **Usage** below for how to run `wslexec_server` from the Root PID namespace shell. Depending on how you invoke the debug shell, the server binary may need to be placed at a path the Root PID namespace can reach.
 
 ## Usage
 
