@@ -18,6 +18,29 @@ In WSL2, each distribution runs in its own PID namespace, isolated from the glob
 *   **wslexec_server**: A binary that must be executed as root in the Root PID Namespace. It listens on a shared Unix socket at `/mnt/wsl/wslexec.sock`.
 *   **wslexec**: The client CLI tool. It connects to the server, mimics the current environment (Variables, CWD), and proxies I/O (stdin/stdout/stderr) and signals.
 
+## Installation
+
+Pre-built static binaries for `x86_64` and `aarch64` Linux are published on every version tag at the [Releases page](https://github.com/ofek-sha/wslexec/releases). Both binaries are statically linked against musl, so they run on any WSL2 distribution.
+
+```bash
+VERSION=v0.1.0
+TARGET=x86_64-linux-musl   # on ARM64 Windows / Snapdragon hosts: aarch64-linux-musl
+REPO=ofek-sha/wslexec
+ARCHIVE="wslexec-${VERSION}-${TARGET}.tar.gz"
+
+curl -fsSL -o "$ARCHIVE" \
+  "https://github.com/${REPO}/releases/download/${VERSION}/${ARCHIVE}"
+curl -fsSL -o SHA256SUMS \
+  "https://github.com/${REPO}/releases/download/${VERSION}/SHA256SUMS"
+
+sha256sum --check --ignore-missing SHA256SUMS
+tar -xzf "$ARCHIVE"
+
+sudo install -m 0755 wslexec        /usr/local/bin/wslexec
+sudo install -m 0755 wslexec_server /usr/local/bin/wslexec_server
+```
+
+See **Usage** below for how to run `wslexec_server` from the Root PID namespace shell. Depending on how you invoke the debug shell, the server binary may need to be placed at a path the Root PID namespace can reach.
 
 ## Usage
 
